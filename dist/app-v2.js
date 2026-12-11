@@ -14,7 +14,6 @@ const apiBase = location.hostname === '2656077503-ui.github.io'
 const select = document.querySelector('#service-select');
 const fileInput = document.querySelector('#paper-file');
 const fileResult = document.querySelector('#file-result');
-const consent = document.querySelector('#translation-consent');
 const orderInput = document.querySelector('#taobao-order');
 const codeInput = document.querySelector('#pickup-code');
 const generateButton = document.querySelector('#generate-result');
@@ -33,11 +32,10 @@ function clearResult() {
 }
 
 function updateReady() {
-  generateButton.disabled = !validFile || !consent.checked || !apiReady || !orderInput.value.trim() || !codeInput.value.trim();
+  generateButton.disabled = !validFile || !apiReady || !orderInput.value.trim() || !codeInput.value.trim();
   if (!apiReady) resultsStatus.textContent = '翻译服务暂未就绪，请稍后再试。';
   else if (!orderInput.value.trim() || !codeInput.value.trim()) resultsStatus.textContent = '请填写已付款淘宝订单号和领取卡服务码。';
   else if (!validFile) resultsStatus.textContent = '请先选择并检查文件。';
-  else if (!consent.checked) resultsStatus.textContent = '请先确认翻译资料的发送方式。';
   else resultsStatus.textContent = '材料已就绪，可以生成结果。';
 }
 
@@ -54,7 +52,6 @@ fileInput.addEventListener('change', () => {
   fileResult.classList.remove('error');
   updateReady();
 });
-consent.addEventListener('change', updateReady);
 orderInput.addEventListener('input', () => {clearResult(); updateReady();});
 codeInput.addEventListener('input', () => {clearResult(); updateReady();});
 updateReady();
@@ -96,14 +93,14 @@ document.querySelector('#check-file').addEventListener('click', async () => {
 });
 
 generateButton.addEventListener('click', async () => {
-  if (!validFile || !consent.checked || !apiReady || !orderInput.value.trim() || !codeInput.value.trim()) return;
+  if (!validFile || !apiReady || !orderInput.value.trim() || !codeInput.value.trim()) return;
   generateButton.disabled = true;
   resultsStatus.textContent = '正在翻译并生成 PDF，请勿关闭页面……';
   clearResult();
   try {
     const response = await fetch(`${apiBase}/api/generate?service=${encodeURIComponent(select.value)}`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/octet-stream', 'X-Translation-Consent': 'yes',
+      headers: {'Content-Type': 'application/octet-stream',
                 'X-Upload-Filename': encodeURIComponent(validFile.name),
                 'X-Taobao-Order': orderInput.value.trim(),
                 'X-Pickup-Code': codeInput.value.trim()},
