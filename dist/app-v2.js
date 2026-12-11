@@ -1,7 +1,4 @@
 const services = {
-  bilingual: {
-    title: '中英双语对照'
-  },
   'zh-en': {
     title: '中文译英文'
   },
@@ -10,18 +7,22 @@ const services = {
   }
 };
 
-const apiBase = window.XHS_API_BASE || '.';
+const apiBase = location.hostname === '2656077503-ui.github.io'
+  ? 'https://1534415324-gsgrczb2nn.ap-guangzhou.tencentscf.com'
+  : '.';
 
 const select = document.querySelector('#service-select');
 const fileInput = document.querySelector('#paper-file');
 const fileResult = document.querySelector('#file-result');
+const consent = document.querySelector('#translation-consent');
+const orderInput = document.querySelector('#taobao-order');
 const codeInput = document.querySelector('#pickup-code');
 const generateButton = document.querySelector('#generate-result');
 const resultsStatus = document.querySelector('#results-status');
 const downloadLink = document.querySelector('#download-result');
 let validFile = null;
 let apiReady = false;
-let maxFileBytes = 5 * 1024 * 1024;
+let maxFileBytes = 30 * 1024 * 1024;
 let outputUrl = null;
 
 function clearResult() {
@@ -32,10 +33,11 @@ function clearResult() {
 }
 
 function updateReady() {
-  generateButton.disabled = !validFile || !apiReady || !codeInput.value.trim();
+  generateButton.disabled = !validFile || !consent.checked || !apiReady || !orderInput.value.trim() || !codeInput.value.trim();
   if (!apiReady) resultsStatus.textContent = '翻译服务暂未就绪，请稍后再试。';
-  else if (!codeInput.value.trim()) resultsStatus.textContent = '请填写领取卡服务码。';
+  else if (!orderInput.value.trim() || !codeInput.value.trim()) resultsStatus.textContent = '请填写已付款淘宝订单号和领取卡服务码。';
   else if (!validFile) resultsStatus.textContent = '请先选择并检查文件。';
+  else if (!consent.checked) resultsStatus.textContent = '请先确认翻译资料的发送方式。';
   else resultsStatus.textContent = '材料已就绪，可以生成结果。';
 }
 
@@ -52,6 +54,8 @@ fileInput.addEventListener('change', () => {
   fileResult.classList.remove('error');
   updateReady();
 });
+consent.addEventListener('change', updateReady);
+orderInput.addEventListener('input', () => {clearResult(); updateReady();});
 codeInput.addEventListener('input', () => {clearResult(); updateReady();});
 updateReady();
 
@@ -61,7 +65,7 @@ fetch(`${apiBase}/api/health`, {cache: 'no-store'})
     apiReady = Boolean(data?.ready);
     if (Number.isFinite(data?.max_file_bytes)) maxFileBytes = data.max_file_bytes;
     document.querySelector('#upload-limits').textContent =
-      `仅支持可选中、可复制文字的 PDF，最多 ${data?.max_pages || 20} 页、${Math.floor(maxFileBytes / 1024 / 1024)} MB。扫描版 PDF、Word 和图片暂不支持；文件会发送给 DeepSeek 处理翻译。`;
+      `仅支持可选中、可复制文字的 PDF，最多 ${data?.max_pages || 20} 页、${Math.floor(maxFileBytes / 1024 / 1024)} MB。扫描版 PDF、Word 和图片暂不支持；无法识别的材料会提示转人工。`;
     updateReady();
   })
   .catch(() => { apiReady = false; updateReady(); });
@@ -92,15 +96,16 @@ document.querySelector('#check-file').addEventListener('click', async () => {
 });
 
 generateButton.addEventListener('click', async () => {
-  if (!validFile || !apiReady || !codeInput.value.trim()) return;
+  if (!validFile || !consent.checked || !apiReady || !orderInput.value.trim() || !codeInput.value.trim()) return;
   generateButton.disabled = true;
   resultsStatus.textContent = '正在翻译并生成 PDF，请勿关闭页面……';
   clearResult();
   try {
     const response = await fetch(`${apiBase}/api/generate?service=${encodeURIComponent(select.value)}`, {
       method: 'POST',
-      headers: {'Content-Type': 'application/octet-stream',
+      headers: {'Content-Type': 'application/octet-stream', 'X-Translation-Consent': 'yes',
                 'X-Upload-Filename': encodeURIComponent(validFile.name),
+                'X-Taobao-Order': orderInput.value.trim(),
                 'X-Pickup-Code': codeInput.value.trim()},
       body: validFile
     });
@@ -114,8 +119,7 @@ generateButton.addEventListener('click', async () => {
     downloadLink.href = outputUrl;
     downloadLink.download = `文献翻译_${services[select.value].title}.pdf`;
     downloadLink.hidden = false;
-    const remaining = response.headers.get('X-Translation-Remaining');
-    resultsStatus.textContent = `结果已生成${remaining === null ? '' : `，卡内剩余 ${remaining} 次`}。点击下方链接下载，并对照原稿核对译文。`;
+    resultsStatus.textContent = '结果已生成，点击下方链接下载。请对照原稿核对译文。';
   } catch (error) {
     resultsStatus.textContent = error.message || '生成失败，请稍后重试。';
   } finally {

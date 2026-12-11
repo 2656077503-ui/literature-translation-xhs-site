@@ -4,7 +4,6 @@
 .prepare-panel{max-width:760px}
 .results-section{background:#fff}
 .results-panel{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:34px;border:1px solid #d6e5dd;border-radius:22px;background:#f4faf6}
-.prepare-panel input[type=text]{width:100%;border:1px solid #a9c3b7;border-radius:10px;background:#fff;padding:12px;color:#213d36;margin-bottom:17px}
 .results-panel h2{font-size:clamp(2rem,3.5vw,3rem);line-height:1.18;letter-spacing:-.04em;margin:0 0 12px}
 .results-panel p{margin:0 0 8px;color:#55746b}
 .results-panel .results-status{font-size:.85rem;color:#8a6b3b}
