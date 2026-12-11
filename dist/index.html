@@ -63,10 +63,9 @@
           <select id="service-select"><option value="bilingual">中英双语对照</option><option value="zh-en">中文译英文</option><option value="en-zh-figures">英文译中文</option></select>
           <label for="paper-file">上传论文 PDF</label>
           <input id="paper-file" type="file" accept=".pdf,application/pdf">
-          <p class="field-help" id="upload-limits">仅支持可选中、可复制文字的 PDF，最多 20 页、5 MB。扫描版 PDF、Word 和图片暂不支持；无法识别的材料会提示转人工。</p>
+          <p class="field-help" id="upload-limits">仅支持可选中、可复制文字的 PDF，最多 20 页、5 MB。扫描版 PDF、Word 和图片暂不支持；文件会发送给 DeepSeek 处理翻译。</p>
           <button type="button" id="check-file" class="button button-primary">检查我的材料</button>
           <div id="file-result" class="file-result" role="status" aria-live="polite"></div>
-          <label class="consent-row"><input id="translation-consent" type="checkbox"> 我同意将上传文件的内容发送给 DeepSeek，用于本次翻译。</label>
         </div>
       </div>
     </section>
